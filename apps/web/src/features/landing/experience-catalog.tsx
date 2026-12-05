@@ -22,7 +22,11 @@ import { AnimatePresence, useReducedMotion } from 'motion/react'
 import * as motion from 'motion/react-m'
 import { Fragment, useEffect, useState } from 'react'
 import { Image } from '@/components/image'
+import { formatAmount } from '@/features/experience/configurator'
 import type { Experience, ThemeColor } from './data'
+
+/** Whole euros as before; a sale price keeps its cents ("229,50"). */
+const euros = (amount: number) => formatAmount(Math.round(amount * 100))
 
 const themes = {
   taxi: {
@@ -188,10 +192,10 @@ function ExperienceCard({ experience }: { experience: Experience }) {
             {experience.regularPrice !== undefined && (
               <s className="mr-2 text-base font-bold text-slate-400 decoration-2">
                 <span className="sr-only">Редовна цена </span>
-                {experience.regularPrice}€
+                {euros(experience.regularPrice)}€
               </s>
             )}
-            {experience.price}
+            {euros(experience.price)}
             <span className="text-xl ml-1 font-bold">€</span>
           </>
         ) : (
