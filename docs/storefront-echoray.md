@@ -40,7 +40,7 @@ Production: the Worker `danirusev-web` serves `dr11.echoray.cloud` through Echor
 
 Server-only modules (`*.server.ts`, marked `@tanstack/react-start/server-only`):
 
-- `lib/echoray/catalog.server.ts`: `GET <gateway>/v1/storefronts/<id>/products/<slug>?include=experience` and `…/products?include=experience&limit=50&sort=name-asc`. Mirrors the api-client checks: 10 s timeout, 512 KiB cap, version 2, storefront and kind match, snapshot age ≤ 35 s, gateway errors as `CatalogError` (`NOT_FOUND` → 404 page). Image derivatives resolve to `/v1/storefronts/<id>/media/…`.
+- `lib/echoray/catalog.server.ts`: `GET <gateway>/v1/storefronts/<id>/products/<slug>?include=experience,sale` and `…/products?include=experience,sale&limit=50&sort=name-asc`. Mirrors the api-client checks: 10 s timeout, 512 KiB cap, version 2, storefront and kind match, snapshot age ≤ 35 s, gateway errors as `CatalogError` (`NOT_FOUND` → 404 page). Image derivatives resolve to `/v1/storefronts/<id>/media/…`.
 - `lib/echoray/vouchers.server.ts`: `POST <convex>/api/query` with `{ path: "commerce/vouchers:voucherPage", args: { integrationId, secret, token }, format: "json" }` ([Convex HTTP API](https://docs.convex.dev/http-api/)). Returns only `{ shopName, typeName, state, expiresOn }`; tokens outside `[A-Za-z0-9._~-]{1,200}` are not sent.
 
 When `ECHORAY_STOREFRONT_ID` is empty, the catalog functions answer from `lib/echoray/fixtures.ts`: `PublicDetailV2` objects generated on 2026-10-27 from `docs/commerce/catalog/*/product.json` (prices ×100 into minor units, product IDs from the `.echoray-shop.json` receipts). The app never imports `docs/` at runtime; regenerate the fixture by hand when the product files change. Without the voucher variables the voucher page shows "Проверката не е настроена" (plus a setup hint in development).
@@ -51,6 +51,7 @@ The five products are **published** (2026-10-27). Only published products appear
 
 `features/experience/model.ts` turns a catalog product into the page model:
 
+- Sales (Echoray `include=sale`, 2026-12): while a sale set in Echoray's admin lowers the price, `sale.minAmount` is the base price, the regular `minAmount` is struck through on the landing card and the booking card (base and total; surcharges are not discounted, as at checkout), and the booking card says "Промоция до <date>" (Sofia time) when the sale has an end. Fixtures carry no sale.
 - Title, base price (`minAmount`, minor units), gallery, `page.headline` (gallery badge and booking subtitle).
 - `description`: the first paragraph is the quote and meta description; the first `Heading:` + `• item` block is the program (its heading becomes the tab name, e.g. Event's "Подходящо за").
 - `specifications`: `Време`, `Автомобил`, `Мощност`, `Гуми` → stat tiles; `Локация` → its first comma part ("Сапарева баня"); `Цената включва` / `Цената не включва` → comma-separated lists.

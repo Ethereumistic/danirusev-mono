@@ -37,8 +37,12 @@ export type ExperienceDetail = {
   }[]
   included: string[]
   notIncluded: string[]
-  /** Base price in minor units; null when the price is on request. */
+  /** Base price in minor units (the sale price while a sale runs); null when the price is on request. */
   basePrice: number | null
+  /** The regular base price while a sale lowers it, else null. */
+  regularPrice: number | null
+  /** When the sale ends (ms), when it has an end. */
+  saleEndsAt: number | null
   currency: string
   inquiry: string | null
   configurator: Configurator | null
@@ -138,7 +142,7 @@ export function toExperienceDetail(
     program,
     included: list(spec('Цената включва')),
     notIncluded: list(spec('Цената не включва')),
-    basePrice: inquiry || product.minAmount <= 0 ? null : product.minAmount,
+    ...priceOf(product, inquiry),
     currency: product.currency,
     inquiry,
     configurator: product.experience?.configurator ?? null,
@@ -146,9 +150,24 @@ export function toExperienceDetail(
   }
 }
 
+/** What it costs now and, while a sale lowers the "from" price, the regular one (minor units). */
+function priceOf(card: PublicCardV2, inquiry: string | null) {
+  if (inquiry || card.minAmount <= 0)
+    return { basePrice: null, regularPrice: null, saleEndsAt: null }
+  const sale =
+    card.sale && card.sale.minAmount < card.minAmount ? card.sale : null
+  return {
+    basePrice: sale?.minAmount ?? card.minAmount,
+    regularPrice: sale ? card.minAmount : null,
+    saleEndsAt: sale?.endsAt ?? null,
+  }
+}
+
 export type ExperienceCardPrice = {
   slug: string
   price: number | null
+  /** The regular price while a sale lowers `price`. */
+  regularPrice: number | null
   inquiry: string | null
   /** The product's first gallery image (the catalog thumbnail), at card and detail size. */
   image: { src: string; srcSet: string; alt: string } | null
@@ -159,12 +178,14 @@ export function toCardPrice(
   resolveImage: (image: PublicImage, preset: 'card' | 'detail') => string,
 ): ExperienceCardPrice {
   const inquiry = card.experience?.inquiry?.label ?? null
+  const prices = priceOf(card, inquiry)
   const first = card.images[0]
   const src = first && resolveImage(first, 'card')
   const large = first && resolveImage(first, 'detail')
   return {
     slug: card.slug,
-    price: inquiry || card.minAmount <= 0 ? null : card.minAmount,
+    price: prices.basePrice,
+    regularPrice: prices.regularPrice,
     inquiry,
     image:
       first && src && large

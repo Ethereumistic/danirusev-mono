@@ -185,6 +185,12 @@ function ExperienceCard({ experience }: { experience: Experience }) {
       >
         {experience.price > 0 ? (
           <>
+            {experience.regularPrice !== undefined && (
+              <s className="mr-2 text-base font-bold text-slate-400 decoration-2">
+                <span className="sr-only">Редовна цена </span>
+                {experience.regularPrice}€
+              </s>
+            )}
             {experience.price}
             <span className="text-xl ml-1 font-bold">€</span>
           </>
