@@ -10,7 +10,7 @@ import type {
 } from './types'
 
 /**
- * Plain-HTTP client for Echoray's public catalog v2 (`include=experience`).
+ * Plain-HTTP client for Echoray's public catalog v2 (`include=experience,sale`: experience fields and sale prices).
  * Mirrors `createPublicCatalogClient` from the private @echoray/api-client:
  * GET /v1/storefronts/<storefrontId>/<route>, 10 s deadline, 512 KiB cap,
  * scope/kind checks and the snapshot freshness rule. Without a storefront ID
@@ -45,7 +45,7 @@ async function read<T extends ProductsResult | DetailResult>(
   )
   url.search = new URLSearchParams({
     ...params,
-    include: 'experience',
+    include: 'experience,sale',
   }).toString()
   const response = await fetch(url, {
     method: 'GET',
@@ -124,6 +124,7 @@ const toCard = ({
   currency,
   images,
   experience,
+  sale,
 }: PublicDetailV2): PublicCardV2 => ({
   id,
   slug,
@@ -139,6 +140,7 @@ const toCard = ({
     type: experience.type,
     inquiry: experience.inquiry,
   },
+  ...(sale && { sale }),
 })
 
 /** One experience by slug, or null when the shop does not publish it. */

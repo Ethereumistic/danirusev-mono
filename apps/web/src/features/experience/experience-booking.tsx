@@ -136,6 +136,11 @@ export function ExperienceBooking({
   const hasPrice = experience.basePrice !== null
   const showTotal = hasPrice || (!experience.inquiry && duration !== undefined)
   const total = (experience.basePrice ?? 0) + (evaluation?.surcharge ?? 0)
+  // While a sale runs, the regular total (the sale lowers the base price only, as at checkout).
+  const regularTotal =
+    experience.regularPrice !== null
+      ? experience.regularPrice + (evaluation?.surcharge ?? 0)
+      : null
 
   return (
     <div className="mt-4">
@@ -174,6 +179,14 @@ export function ExperienceBooking({
               <span className="text-sm text-slate-500">Базова цена</span>
               {experience.basePrice !== null ? (
                 <span className="text-2xl font-black text-white tracking-tighter">
+                  {experience.regularPrice !== null && (
+                    <WasPrice amount={experience.regularPrice} />
+                  )}
+                  <span className="sr-only">
+                    {experience.regularPrice !== null
+                      ? 'Промоционална цена '
+                      : ''}
+                  </span>
                   {formatAmount(experience.basePrice)}
                   <span className={cn('text-sm font-bold ml-1', theme.text)}>
                     €
@@ -188,6 +201,9 @@ export function ExperienceBooking({
                 >
                   {experience.inquiry ?? 'по договаряне'}
                 </span>
+              )}
+              {experience.regularPrice !== null && (
+                <SaleBadge endsAt={experience.saleEndsAt} theme={theme.text} />
               )}
             </div>
             <div className="bg-slate-800 px-3 py-1 rounded text-xs font-medium text-slate-300">
@@ -291,6 +307,9 @@ export function ExperienceBooking({
                     className="text-3xl font-black text-white tracking-tighter"
                     aria-live="polite"
                   >
+                    {regularTotal !== null && (
+                      <WasPrice amount={regularTotal} />
+                    )}
                     {formatAmount(total)}
                     <span className={cn('text-lg font-bold ml-1', theme.text)}>
                       €
@@ -351,5 +370,40 @@ export function ExperienceBooking({
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+/** The regular price, struck through before the sale price. */
+function WasPrice({ amount }: { amount: number }) {
+  return (
+    <s className="mr-2 text-base font-bold text-slate-500 decoration-2">
+      <span className="sr-only">Редовна цена </span>
+      {formatAmount(amount)} €
+    </s>
+  )
+}
+
+/** "Промоция" and, when the sale has an end, its last day (Sofia time, so server and browser agree). */
+function SaleBadge({
+  endsAt,
+  theme,
+}: {
+  endsAt: number | null
+  theme: string
+}) {
+  const until =
+    endsAt === null
+      ? null
+      : new Intl.DateTimeFormat('bg-BG', {
+          day: 'numeric',
+          month: 'long',
+          timeZone: 'Europe/Sofia',
+        }).format(endsAt)
+  return (
+    <span
+      className={cn('mt-1 text-xs font-bold uppercase tracking-wide', theme)}
+    >
+      Промоция{until && ` до ${until}`}
+    </span>
   )
 }

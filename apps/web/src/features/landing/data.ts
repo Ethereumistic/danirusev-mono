@@ -10,6 +10,8 @@ export type Experience = {
   readonly imageSrcSet?: string
   readonly imageAlt?: string
   readonly price: number
+  /** The regular price (euros) while a sale lowers `price`. */
+  readonly regularPrice?: number
   readonly duration: string
   readonly horsepower: number
   readonly locations: readonly string[]
@@ -97,6 +99,7 @@ export function getLandingContent(catalog?: readonly CatalogCard[] | null) {
 type CatalogCard = {
   slug: string
   price: number | null
+  regularPrice: number | null
   image: { src: string; srcSet: string; alt: string } | null
 }
 
@@ -115,6 +118,9 @@ export function getExperienceCards(
       {
         ...experience,
         price: listed.price === null ? 0 : listed.price / 100,
+        ...(listed.regularPrice !== null && {
+          regularPrice: listed.regularPrice / 100,
+        }),
         ...(listed.image && {
           image: listed.image.src,
           imageSrcSet: listed.image.srcSet,

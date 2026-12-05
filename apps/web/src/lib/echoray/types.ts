@@ -30,6 +30,17 @@ export type PublicCardExperience = {
   inquiry?: { label: string }
 }
 
+/**
+ * `include=sale` (Echoray 2026-12): the price range at sale prices while a sale lowers a price.
+ * `minAmount`/`maxAmount` stay the regular range. `endsAt` (ms) when the sale has an end.
+ */
+export type PublicCardSale = {
+  minAmount: number
+  maxAmount: number
+  endsAt?: number
+}
+export type PublicVariantSale = { amount: number; endsAt?: number }
+
 export type PublicCardV2 = {
   id: string
   slug: string
@@ -42,6 +53,7 @@ export type PublicCardV2 = {
   currency: Currency
   images: PublicImage[]
   experience?: PublicCardExperience
+  sale?: PublicCardSale
 }
 
 export type InputKind =
@@ -155,6 +167,7 @@ export type PublicVariant = {
   leadMinDays: number
   leadMaxDays: number
   methods: ('delivery' | 'pickup' | 'collection')[]
+  sale?: PublicVariantSale
 }
 
 export type ProductPage = {
